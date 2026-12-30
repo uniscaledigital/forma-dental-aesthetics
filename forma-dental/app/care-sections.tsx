@@ -102,7 +102,7 @@ function Finder({preview}:Preview){
         <div className="progress-row"><span className="label">Step 0{step} / 03</span>
           {[1,2,3].map(n=><span key={n} className={n<=step?"filled":""}/>)}
         </div>
-        <h3 tabIndex={-1} ref={heading}>{goal===null?"What brings you in?":item===null?"What would you like to explore?":treatments[item].title}</h3>
+        <h3 key={step} tabIndex={-1} ref={heading}>{goal===null?"What brings you in?":item===null?"What would you like to explore?":treatments[item].title}</h3>
         {goal===null?goals.map((g,i)=><button className="option" key={g.name} onClick={()=>change(i,null)}>{g.name}<ArrowRight/></button>):
           item===null?goals[goal].items.map(i=><button className="option" key={i} onClick={()=>change(goal,i)}>{treatments[i].title}<ArrowRight/></button>):
           <><p>{treatments[item].text}</p>

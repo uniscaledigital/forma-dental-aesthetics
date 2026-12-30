@@ -1,0 +1,66 @@
+@keyframes draw-stroke {
+  from {clip-path:inset(0 100% 0 0)}
+  to {clip-path:inset(0)}
+}
+@keyframes settle {
+  from {translate:0 14px; opacity:.45}
+  to {translate:0 0; opacity:1}
+}
+@keyframes stamp {
+  0% {scale:.77; rotate:-13deg; opacity:.45}
+  72% {scale:1.04; rotate:3deg}
+  100% {scale:1; rotate:0deg; opacity:1}
+}
+@keyframes photo-reveal {
+  from {clip-path:inset(0 0 36% 0 round 20px); opacity:.65}
+  to {clip-path:inset(0 round 0px); opacity:1}
+}
+@keyframes tilt-in {
+  from {scale:.9; rotate:6deg; opacity:.65}
+  to {scale:1; rotate:0deg; opacity:1}
+}
+@keyframes wordmark {
+  from {clip-path:inset(0 0 86%); translate:0 18px}
+  to {clip-path:inset(0); translate:0 0}
+}
+@keyframes confirm-check {
+  from {stroke-dashoffset:48}
+  to {stroke-dashoffset:0}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root {--glide:cubic-bezier(.22,.7,.2,1)}
+  .hero h1 em svg {animation:draw-stroke .62s .32s var(--glide) backwards}
+  .art::before {animation:photo-reveal .7s var(--glide)}
+  .art .seal {animation:stamp .52s .36s var(--glide) backwards}
+  .art .rays {animation:stamp .4s .23s var(--glide) backwards}
+  .intro p span {display:block;animation:settle .4s var(--glide)}
+  .choices button[aria-pressed=true] svg {animation:stamp .42s ease-out}
+  .photo.in-view,.conversation img.in-view,.studio-grid img.in-view,
+  .entrance img.in-view {animation:photo-reveal .72s var(--glide)}
+  .story h2.in-view,.tile.in-view,.rail article.expanded > div,
+  .questions h3,.questions .option,.profile-copy h3,.receipt h3,
+  dialog[open],nav.shown {animation:settle .32s var(--glide)}
+  .progress-row span:not(.label) {transition:background-color .32s}
+  .rail article:nth-child(3n+2) .tile.in-view,
+  .portraits button:nth-child(2) img.in-view,
+  .studio-grid button:nth-child(even) img.in-view {
+    animation-delay:75ms; animation-fill-mode:backwards
+  }
+  .rail article:nth-child(3n) .tile.in-view,
+  .portraits button:nth-child(3) img.in-view {
+    animation-delay:145ms; animation-fill-mode:backwards
+  }
+  .sculpture.in-view {animation:tilt-in .85s var(--glide)}
+  .conversation svg.in-view,.portraits img.in-view,.sketch.in-view,
+  .calendar-art.in-view {animation:stamp .56s var(--glide)}
+  .paint.in-view,#faq-title em.in-view {animation:draw-stroke .68s var(--glide)}
+  .planner fieldset label {transition:scale .18s var(--glide)}
+  .planner fieldset label:has(input:active) {scale:.94}
+  .receipt>svg path {stroke-dasharray:48;animation:confirm-check .48s ease-out}
+  .big-brand.in-view {animation:wordmark .85s var(--glide)}
+  .foot-top a,.up svg {transition:translate .22s var(--glide)}
+  .foot-top a:not(.up):is(:hover,:focus-visible) {translate:4px 0}
+  .up:is(:hover,:focus-visible) svg {translate:0 -4px}
+  .pill:active {translate:0 2px}
+}

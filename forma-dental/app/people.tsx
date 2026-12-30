@@ -59,7 +59,7 @@ export default function People(){
      <div className="profile-copy">
       <div className="label">Fictional practitioner</div>
       <div aria-live="polite" aria-atomic="true">
-       <h3>{person.name}</h3>
+       <h3 key={index}>{person.name}</h3>
        <strong>{person.role}</strong>
        <p>{person.bio}</p>
       </div>

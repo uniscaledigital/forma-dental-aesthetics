@@ -4,6 +4,7 @@ import CareSections from "./care-sections"
 import People from "./people"
 import Visit from "./visit"
 import Smiles from "./smiles"
+import Motion from "./motion"
 import {Consultation, Contact, Footer} from "./closing"
 import {useRef,useState} from "react"
 import {ArrowUpRight,ArrowDown,Menu,X,Smile,Sparkles,AlignHorizontalSpaceAround} from "lucide-react"
@@ -36,6 +37,7 @@ export default function Home(){
  }
  function book(){preview(active,"")}
  return <><main id="top">
+ <Motion/>
  <div className="campaign" data-care={active}>
  <header className="wrap flex items-center justify-between" onKeyDown={e=>{if(e.key==="Escape"){setOpen(false);document.getElementById("menu")?.focus()}}}>
  <a className="brand" href="#">forma<span>.</span><small>Dental &amp; Aesthetics</small></a>
@@ -48,7 +50,7 @@ export default function Home(){
  <section className="hero wrap" aria-label="Dental care">
  <div className="intro">
  <h1>Your smile.<em>Your way.<svg viewBox="0 0 300 26" aria-hidden="true"><path d="M4 22 Q125 -7 293 10 Q158 6 62 24" fill="var(--coral)"/></svg></em></h1>
- <p aria-live="polite">{current.copy}</p>
+ <p aria-live="polite"><span key={active}>{current.copy}</span></p>
  <button className="pill" onClick={book}>Book a consultation <ArrowUpRight/></button>
  </div>
  <div className="art" aria-hidden="true">
