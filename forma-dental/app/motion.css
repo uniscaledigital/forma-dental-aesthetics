@@ -41,7 +41,7 @@
   .story h2.in-view,.tile.in-view,.rail article.expanded > div,
   .questions h3,.questions .option,.profile-copy h3,.receipt h3,
   dialog[open],nav.shown {animation:settle .32s var(--glide)}
-  .progress-row span:not(.label) {transition:background-color .32s}
+  .progress-row li {transition:border-color .25s,color .25s}
   .rail article:nth-child(3n+2) .tile.in-view,
   .portraits button:nth-child(2) img.in-view,
   .studio-grid button:nth-child(even) img.in-view {

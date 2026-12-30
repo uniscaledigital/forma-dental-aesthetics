@@ -33,10 +33,17 @@
 .sculpture{width:58%;margin:-10% 0 0 34%;position:relative}
 .sculpture span{color:var(--yellow);position:absolute;top:28%;left:-9%;font-size:clamp(38px,5vw,90px);line-height:1}
 .sculpture span+span{font-size:clamp(22px,2.8vw,52px);top:18%;left:1%}
-.progress-row{gap:8px;color:var(--lilac)}
-.progress-row .label{margin-right:14px}
-.progress-row span:not(.label){height:3px;flex:1;background:#ffffff45}
-.progress-row .filled:not(.label){background:var(--lilac)}
+.questions{scroll-margin-top:24px}
+.progress-row{gap:10px;color:var(--lilac);align-items:stretch}
+.progress-row li{flex:1;border-top:3px solid #ffffff50;padding-top:12px;font-size:clamp(14px,1.2vw,20px);font-weight:700}
+.progress-row span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.progress-row [aria-current]{color:var(--yellow);border-color:currentColor}
+.progress-row .complete{border-color:currentColor}
+.progress-row button{display:block;text-align:left;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.progress-row button:hover{color:var(--yellow)}
+.questions .finder-note{font-size:clamp(15px,1.12vw,18px);color:var(--lilac);margin:0 0 16px}
+.questions h3:has(+ .finder-note){margin-bottom:12px}
+@media(max-width:400px){.progress-row{gap:7px}.progress-row li{font-size:13px}}
 .questions h3{letter-spacing:-.055em;font-weight:690;font-size:clamp(32px,3.25vw,55px);line-height:1.12;margin:36px 0;scroll-margin-top:70px}
 .questions h3:focus{outline:none}
 #finder button:focus-visible{outline-color:var(--yellow)}

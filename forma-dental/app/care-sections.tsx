@@ -87,7 +87,15 @@ function Finder({preview}:Preview){
   function change(g:number|null,i:number|null){
     setGoal(g)
     setItem(i)
-    requestAnimationFrame(()=>heading.current?.focus())
+    requestAnimationFrame(()=>{
+      const title=heading.current
+      if(!title)return
+      title.focus({preventScroll:true})
+      const panel=title.closest(".questions")
+      if(panel && (panel.getBoundingClientRect().top<0 || title.getBoundingClientRect().bottom>window.innerHeight-80)){
+        panel.scrollIntoView({block:"start",behavior:"instant"})
+      }
+    })
   }
   return <section id="finder" aria-labelledby="finder-heading">
     <div className="wrap finder-grid">
@@ -99,10 +107,18 @@ function Finder({preview}:Preview){
         </div>
       </div>
       <div className="questions">
-        <div className="progress-row"><span className="label">Step 0{step} / 03</span>
-          {[1,2,3].map(n=><span key={n} className={n<=step?"filled":""}/>)}
-        </div>
-        <h3 key={step} tabIndex={-1} ref={heading}>{goal===null?"What brings you in?":item===null?"What would you like to explore?":treatments[item].title}</h3>
+        <ol className="progress-row" aria-label="Care finder steps">
+          {["Your goal","Treatment","Review"].map((label,i)=>{
+            const n=i+1
+            const content=<><span>Step {n}</span>{label}</>
+            return <li key={label} aria-current={n===step?"step":undefined} className={n<step?"complete":""}>
+              {n<step?<button onClick={()=>change(n===1?null:goal,null)}>{content}</button>:content}
+            </li>
+          })}
+        </ol>
+        <h3 key={step} tabIndex={-1} ref={heading}><span className="sr-only">Step {step} of 3. </span>{goal===null?"What brings you in?":item===null?"What would you like to explore?":treatments[item].title}</h3>
+        {goal===null?<p className="finder-note">Choose a goal to see treatment options.</p>:
+          <p className="finder-note">Your goal · {goals[goal].name}</p>}
         {goal===null?goals.map((g,i)=><button className="option" key={g.name} onClick={()=>change(i,null)}>{g.name}<ArrowRight/></button>):
           item===null?goals[goal].items.map(i=><button className="option" key={i} onClick={()=>change(goal,i)}>{treatments[i].title}<ArrowRight/></button>):
           <><p>{treatments[item].text}</p>
