@@ -39,7 +39,7 @@
   .photo.in-view,.conversation img.in-view,.studio-grid img.in-view,
   .entrance img.in-view {animation:photo-reveal .72s var(--glide)}
   .story h2.in-view,.tile.in-view,.rail article.expanded > div,
-  .questions h3,.questions .option,.profile-copy h3,.receipt h3,
+  .profile-copy h3,.receipt h3,
   dialog[open],nav.shown {animation:settle .32s var(--glide)}
   .progress-row li {transition:border-color .25s,color .25s}
   .rail article:nth-child(3n+2) .tile.in-view,

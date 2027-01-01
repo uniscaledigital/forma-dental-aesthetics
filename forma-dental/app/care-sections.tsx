@@ -82,49 +82,119 @@ function Treatments({preview}:Preview){
 function Finder({preview}:Preview){
   const [goal,setGoal]=useState<number|null>(null)
   const [item,setItem]=useState<number|null>(null)
-  const heading=useRef<HTMLHeadingElement>(null)
-  const step=goal===null?1:item===null?2:3
-  function change(g:number|null,i:number|null){
-    setGoal(g)
-    setItem(i)
+  const [step,setStep]=useState(0)
+  const [drag,setDrag]=useState<number|null>(null)
+  const gesture=useRef<{id:number,x:number,y:number,width:number,sliding:boolean}|null>(null)
+  const viewport=useRef<HTMLDivElement>(null)
+  const suppressClick=useRef(false)
+  const options=goal===null?treatments.map((_,i)=>i):goals[goal].items
+  const selected=item===null?null:treatments[item]
+  const goalName=goal===null?"Open to any treatment":goals[goal].name
+
+  function slide(to:number){
+    setDrag(null)
+    if(to===step || to<0 || to>2)return
+    setStep(to)
     requestAnimationFrame(()=>{
-      const title=heading.current
-      if(!title)return
-      title.focus({preventScroll:true})
-      const panel=title.closest(".questions")
-      if(panel && (panel.getBoundingClientRect().top<0 || title.getBoundingClientRect().bottom>window.innerHeight-80)){
-        panel.scrollIntoView({block:"start",behavior:"instant"})
+      const panel=viewport.current
+      panel?.querySelector<HTMLElement>("[aria-current] h3")?.focus({preventScroll:true})
+      if(panel && panel.getBoundingClientRect().top<0){
+        panel.closest(".questions")?.scrollIntoView({block:"start",behavior:"instant"})
       }
     })
   }
+
+  function finishDrag(e:React.PointerEvent<HTMLElement>){
+    const start=gesture.current
+    if(!start || start.id!==e.pointerId)return
+    gesture.current=null
+    setDrag(null)
+    if(!start.sliding || e.type!=="pointerup")return
+    const dx=e.clientX-start.x
+    suppressClick.current=true
+    if(Math.abs(dx)>Math.min(70,start.width*.16))slide(step-Math.sign(dx))
+  }
+
   return <section id="finder" aria-labelledby="finder-heading">
-    <div className="wrap finder-grid">
+    <div className="wrap finder-grid" data-dragging={drag!==null}
+      style={{"--position":step+(drag??0)} as React.CSSProperties}
+      onKeyDown={e=>{
+        if(e.altKey || e.ctrlKey || e.metaKey)return
+        if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+          e.preventDefault()
+          slide(step+(e.key==="ArrowRight"?1:-1))
+        }
+      }}
+      onPointerDown={e=>{
+        if(!e.isPrimary || e.button!==0)return
+        suppressClick.current=false
+        gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,width:viewport.current!.clientWidth,sliding:false}
+      }}
+      onPointerMove={e=>{
+        const start=gesture.current
+        if(!start || start.id!==e.pointerId)return
+        const dx=start.x-e.clientX
+        const dy=start.y-e.clientY
+        if(!start.sliding){
+          if(Math.max(Math.abs(dx),Math.abs(dy))<8)return
+          if(Math.abs(dx)<Math.abs(dy)*1.25){gesture.current=null;return}
+          start.sliding=true
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }
+        setDrag(Math.max(-Math.min(step,1),Math.min(2-step,1,dx/start.width)))
+      }}
+      onPointerUp={finishDrag} onPointerCancel={finishDrag}
+      onLostPointerCapture={e=>{if(e.target===e.currentTarget)finishDrag(e)}}
+      onClickCapture={e=>{
+        if(suppressClick.current && e.detail>0){e.preventDefault();e.stopPropagation()}
+        suppressClick.current=false
+      }}>
       <div className="finder-title">
         <h2 id="finder-heading">Find your <em>care.</em></h2>
         <div className="sculpture" aria-hidden>
-          <Image src="/molar.webp" unoptimized alt="" width={900} height={900}/>
+          <Image src="/molar.webp" draggable={false} unoptimized alt="" width={900} height={900}/>
           <span>✦</span><span>✦</span>
         </div>
       </div>
       <div className="questions">
         <ol className="progress-row" aria-label="Care finder steps">
-          {["Your goal","Treatment","Review"].map((label,i)=>{
-            const n=i+1
-            const content=<><span>Step {n}</span>{label}</>
-            return <li key={label} aria-current={n===step?"step":undefined} className={n<step?"complete":""}>
-              {n<step?<button onClick={()=>change(n===1?null:goal,null)}>{content}</button>:content}
-            </li>
-          })}
+          {["Your goal","Treatment","Review"].map((label,i)=>
+            <li key={label} aria-current={i===step?"step":undefined} className={i<step?"complete":""}>
+              <span>Step {i+1}</span>{label}
+            </li>)}
         </ol>
-        <h3 key={step} tabIndex={-1} ref={heading}><span className="sr-only">Step {step} of 3. </span>{goal===null?"What brings you in?":item===null?"What would you like to explore?":treatments[item].title}</h3>
-        {goal===null?<p className="finder-note">Choose a goal to see treatment options.</p>:
-          <p className="finder-note">Your goal · {goals[goal].name}</p>}
-        {goal===null?goals.map((g,i)=><button className="option" key={g.name} onClick={()=>change(i,null)}>{g.name}<ArrowRight/></button>):
-          item===null?goals[goal].items.map(i=><button className="option" key={i} onClick={()=>change(goal,i)}>{treatments[i].title}<ArrowRight/></button>):
-          <><p>{treatments[item].text}</p>
-          <button className="pill" onClick={()=>preview(treatments[item].area,treatments[item].title)}>Book a consultation <ArrowUpRight/></button></>}
-        {goal!==null&&<div className="back-row"><button onClick={()=>change(item===null?null:goal,null)}><ArrowLeft size={18}/> Back</button>
-          {item!==null&&<button onClick={()=>change(null,null)}>Start over</button>}</div>}
+        <div className="finder-window" ref={viewport}>
+          <div className="finder-track">
+            <div inert={step!==0} aria-current={step===0||undefined}>
+              <h3 tabIndex={-1}><span className="sr-only">Step 1 of 3. </span>What brings you in?</h3>
+              <p className="finder-note">Choose a goal, then swipe left or select Next.</p>
+              {goals.map((g,i)=><button className="option" key={g.name} aria-pressed={i===goal}
+                onClick={()=>{if(goal!==i){setGoal(i);setItem(null)}}}>
+                {g.name}<span className="choice-mark" aria-hidden>{i===goal?"✓":""}</span>
+              </button>)}
+            </div>
+            <div inert={step!==1} aria-current={step===1||undefined}>
+              <h3 tabIndex={-1}><span className="sr-only">Step 2 of 3. </span>What would you like to explore?</h3>
+              <p className="finder-note">{goalName}</p>
+              <div className={options.length>4?"all-options":""}>
+                {options.map(i=><button className="option" key={i} aria-pressed={item===i} onClick={()=>setItem(i)}>
+                  {treatments[i].title}<span className="choice-mark" aria-hidden>{item===i?"✓":""}</span>
+                </button>)}
+              </div>
+            </div>
+            <div inert={step!==2} aria-current={step===2||undefined}>
+              <h3 tabIndex={-1}><span className="sr-only">Step 3 of 3. </span>{selected?.title??"General consultation"}</h3>
+              <p className="finder-note">{goalName}</p>
+              <p>{selected?.text??"You can start with a conversation about your goals. Slide back to pick a specific treatment, or leave the choice open."}</p>
+              <button className="pill" onClick={()=>preview(selected?.area??0,selected?.title??"Not sure yet")}>Book a consultation <ArrowUpRight/></button>
+            </div>
+          </div>
+        </div>
+        <div className="back-row">
+          <button disabled={step===0} onClick={()=>slide(step-1)}><ArrowLeft size={18}/> Back</button>
+          {step===2?<button onClick={()=>{slide(0);setGoal(null);setItem(null)}}>Start over</button>:
+            <button onClick={()=>slide(step+1)}>Next <ArrowRight size={18}/></button>}
+        </div>
       </div>
     </div>
   </section>
@@ -133,6 +203,3 @@ function Finder({preview}:Preview){
 export default function CareSections(props:Preview){
   return <><Treatments {...props}/><Finder {...props}/></>
 }
-
-
-
